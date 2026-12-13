@@ -38,12 +38,6 @@ h2{text-align:center;color:var(--dark);font-size:1.9rem;margin:0 0 6px}
 .sub{text-align:center;margin:0 0 28px;color:#4d7396}
 .price{display:inline-block;background:#fff3c4;color:#8a6200;font-weight:bold;padding:3px 14px;border-radius:20px}
 
-/* Giới thiệu + sản phẩm */
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
-.box{background:#fff;border-radius:14px;padding:24px 18px;text-align:center;box-shadow:0 3px 12px #2f9be033}
-.box .ico{font-size:2.5rem}
-.box h3{margin:8px 0}
-
 /* Cẩm nang */
 .book{text-align:center}
 .book img{max-height:640px;border-radius:8px;box-shadow:0 4px 14px #0003;background:#fff}
@@ -55,8 +49,13 @@ h2{text-align:center;color:var(--dark);font-size:1.9rem;margin:0 0 6px}
 /* Bộ sưu tập */
 .tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
-.gallery img{width:100%;height:170px;object-fit:cover;border-radius:10px;cursor:pointer;transition:.2s}
-.gallery img:hover{transform:scale(1.03)}
+.item{display:flex;flex-direction:column;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 3px 12px #2f9be033;text-align:center}
+.pic{position:relative;display:block;width:100%;padding:0;border:0;background:var(--soft);cursor:pointer;overflow:hidden}
+.pic img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;transition:.2s}
+.pic:hover img{transform:scale(1.04)}
+.count{position:absolute;right:8px;bottom:8px;background:#000a;color:#fff;border-radius:20px;padding:1px 10px;font-size:.8rem}
+.item h3{flex:1;margin:10px 8px 8px;font-size:1rem;line-height:1.35;color:var(--dark)}
+.item .btn{margin:0 10px 12px;padding:8px 10px;font-size:.9rem}
 .center{text-align:center;margin-top:20px}
 
 /* Form */
@@ -74,8 +73,10 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid #9cc9ea;bord
 
 footer{background:var(--dark);color:#e6f3fc;text-align:center;padding:30px 18px}
 footer a{color:#fff}
-#zoom{display:none;position:fixed;inset:0;background:#000c;z-index:50;align-items:center;justify-content:center}
-#zoom img{max-width:94%;max-height:92%;border-radius:8px}
+#zoom{display:none;position:fixed;inset:0;background:#000d;z-index:50;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;color:#fff;text-align:center}
+#zoom img{max-width:100%;max-height:74vh;border-radius:8px}
+#zoom button{background:#fff;color:var(--dark);border:0;border-radius:30px;padding:8px 18px;font-size:1rem;cursor:pointer}
+#zoom #zoomClose{position:absolute;top:12px;right:12px}
 
 
 /* Trang trí nón */
@@ -104,7 +105,6 @@ footer a{color:#fff}
   h2{font-size:1.5rem}
   section{padding:36px 0}
   .gallery{grid-template-columns:repeat(2,1fr)}
-  .gallery img{height:130px}
   .kit{grid-template-columns:1fr}
   .kit div{padding:16px}
   form{padding:16px}
@@ -160,11 +160,6 @@ footer a{color:#fff}
   <div class="wrap">
     <h2>✏️ Nón theo yêu cầu</h2>
     <p class="sub"><span class="price">150.000đ</span></p>
-    <div class="grid">
-      <div class="box"><div class="ico">1️⃣</div><h3>Chọn ý tưởng</h3><p>Bạn mô tả họa tiết, màu sắc, hình ảnh muốn thể hiện trên nón.</p></div>
-      <div class="box"><div class="ico">2️⃣</div><h3>Gửi thông tin</h3><p>Điền họ tên, số điện thoại, địa chỉ và mẫu nón trong form đặt hàng.</p></div>
-      <div class="box"><div class="ico">3️⃣</div><h3>Nhận nón</h3><p>Chúng tôi thực hiện và liên hệ để giao chiếc nón cho bạn.</p></div>
-    </div>
     <div class="orderslot" data-sp="custom" data-price="150000" data-name="Nón theo yêu cầu"></div>
   </div>
 </section>
@@ -209,10 +204,18 @@ footer a{color:#fff}
   <p>Sản phẩm của học sinh · Thái Nguyên</p>
 </footer>
 
-<div id="zoom" onclick="this.style.display='none'"><img id="zoomImg" alt=""></div>
+<div id="zoom" role="dialog" aria-modal="true" aria-label="Xem ảnh nón">
+  <button type="button" id="zoomClose">✕ Đóng</button>
+  <img id="zoomImg" alt="">
+  <b id="zoomCap"></b>
+  <div class="ctrl" id="zoomCtrl" style="margin:0">
+    <button type="button" id="zoomPrev">◀ Ảnh trước</button>
+    <button type="button" id="zoomNext">Ảnh sau ▶</button>
+  </div>
+</div>
 
 <script>
-var D1="cam-nang/", D2="anh-lich-su/", D3="anh-canh-quan/";
+var D1="cam-nang/", DB="bst/";
 function enc(p){return encodeURI(p);}
 
 // Ảnh nền đầu trang
@@ -237,20 +240,67 @@ function showPage(){
 function flip(n){cur=Math.min(book.length-1,Math.max(0,cur+n));showPage();}
 showPage();
 
-// Bộ sưu tập
+// Bộ sưu tập: mỗi sản phẩm gồm tên (n), tên file (f) và số ảnh (c)
+// Ảnh nằm ở bst/<chủ đề>/<tên file>-1.jpg, -2.jpg, ...
 var col={
- ls:[D2+"atk-dinh-hoa.jpg",D2+"atk-tan-trao.jpg",D2+"den-duom.jpg",D2+"le-hoi-long-tong.jpg",D2+"le-hoi-nguoi-tay.jpg",D2+"quang-truong-thai-nguyen.jpg"],
- cq:[D3+"ba-be.jpg",D3+"ho-ba-be.jpg",D3+"khu-du-lich-ho-nui-coc.jpg",D3+"nui-coc.jpg",D3+"thac-than-sa-vo-nhai.jpg"],
- tra:[]
+ ls:{ten:"Nón lá lịch sử – văn hóa",sp:[
+  {n:"Nón ATK Định Hóa – Tân Trào",f:"atk",c:3},
+  {n:"Nón lễ hội Lồng Tồng",f:"long-tong",c:2},
+  {n:"Nón Đền Đuổm",f:"den-duom",c:1}
+ ]},
+ cq:{ten:"Nón lá cảnh quan thiên nhiên",sp:[
+  {n:"Nón chàng Công nàng Cốc",f:"chang-cong-nang-coc",c:2},
+  {n:"Nón sự tích Hồ Ba Bể",f:"ho-ba-be",c:3},
+  {n:"Nón thác Thần Sa",f:"thac-than-sa",c:1},
+  {n:"Nón cổng chào KDL Hồ Núi Cốc",f:"cong-chao-nui-coc",c:1}
+ ]},
+ tra:{ten:"Hương sắc xứ trà",sp:[
+  {n:"Nón đồi chè Thái Nguyên",f:"doi-che",c:2},
+  {n:"Nón cô gái hái chè",f:"co-gai-hai-che",c:2},
+  {n:"Nón ấm trà Thái Nguyên",f:"am-tra",c:1},
+  {n:"Nón Bác Hồ với Thái Nguyên",f:"bac-ho",c:2}
+ ]}
 };
+function src(k,p,i){return DB+k+"/"+p.f+"-"+(i+1)+".jpg";}
+
+// Khung xem ảnh lớn
+var zoom=document.getElementById("zoom"), zk, zp, zi=0;
+function showZoom(){
+  document.getElementById("zoomImg").src=src(zk,zp,zi);
+  document.getElementById("zoomImg").alt=zp.n;
+  document.getElementById("zoomCap").textContent=zp.n+(zp.c>1?" ("+(zi+1)+"/"+zp.c+")":"");
+  document.getElementById("zoomCtrl").style.display=zp.c>1?"flex":"none";
+}
+function openZoom(k,p){zk=k;zp=p;zi=0;showZoom();zoom.style.display="flex";}
+function closeZoom(){zoom.style.display="none";}
+function step(n){zi=(zi+n+zp.c)%zp.c;showZoom();}
+document.getElementById("zoomPrev").onclick=function(){step(-1);};
+document.getElementById("zoomNext").onclick=function(){step(1);};
+document.getElementById("zoomClose").onclick=closeZoom;
+zoom.onclick=function(e){if(e.target==zoom)closeZoom();};
+document.addEventListener("keydown",function(e){
+  if(zoom.style.display!="flex")return;
+  if(e.key=="Escape")closeZoom();
+  if(e.key=="ArrowLeft")step(-1);
+  if(e.key=="ArrowRight")step(1);
+});
+window.addEventListener("hashchange",closeZoom);
+
 function showCol(k){
   var g=document.getElementById("gallery");g.innerHTML="";
   document.querySelectorAll("[data-c]").forEach(function(b){b.classList.toggle("on",b.dataset.c==k);});
-  if(!col[k].length){g.innerHTML='<p style="grid-column:1/-1;text-align:center">Bộ sưu tập “Hương sắc xứ trà” sẽ sớm được cập nhật.</p>';return;}
-  col[k].forEach(function(f){
-    var i=document.createElement("img");i.src=enc(f);i.alt="Ảnh nón";i.loading="lazy";
-    i.onclick=function(){document.getElementById("zoomImg").src=i.src;document.getElementById("zoom").style.display="flex";};
-    g.appendChild(i);
+  col[k].sp.forEach(function(p){
+    var d=document.createElement("div");d.className="item";
+    d.innerHTML='<button type="button" class="pic"><img src="'+src(k,p,0)+'" alt="'+p.n+'" loading="lazy">'
+     +(p.c>1?'<span class="count">📷 '+p.c+' ảnh</span>':'')+'</button>'
+     +'<h3>'+p.n+'</h3><button type="button" class="btn">🛒 Đặt mẫu này</button>';
+    d.querySelector(".pic").onclick=function(){openZoom(k,p);};
+    d.querySelector(".btn").onclick=function(){
+      var s=document.querySelector('select[name="mau"]');s.value=p.n;
+      s.form.querySelector("#thanks").style.display="none";
+      s.form.scrollIntoView();
+    };
+    g.appendChild(d);
   });
 }
 document.querySelectorAll("[data-c]").forEach(function(b){b.onclick=function(){showCol(b.dataset.c);};});
@@ -258,12 +308,17 @@ showCol("ls");
 
 // Form đặt hàng trong từng tab
 document.querySelectorAll(".orderslot").forEach(function(slot){
-  var sp=slot.dataset.sp, custom=sp=="custom";
+  var sp=slot.dataset.sp, custom=sp=="custom", bst=sp=="bst";
+  var chon=Object.keys(col).map(function(k){
+    return '<optgroup label="'+col[k].ten+'">'+col[k].sp.map(function(p){return '<option>'+p.n+'</option>';}).join("")+'</optgroup>';
+  }).join("");
   var gia=Number(slot.dataset.price).toLocaleString("vi-VN");
   slot.innerHTML='<form><h3 style="margin-top:0;color:var(--dark)">🛒 Đặt hàng: '+slot.dataset.name+' – '+gia+'đ</h3>'
    +'<label>Họ tên khách đặt hàng</label><input name="ten" required>'
    +'<label>Số điện thoại</label><input name="sdt" type="tel" pattern="[0-9 +]{9,13}" required>'
    +'<label>Địa chỉ</label><input name="dc" required>'
+   +(bst?'<label>Mẫu nón đặt</label><select name="mau" required><option value="">-- Chọn mẫu nón --</option>'+chon+'</select>'
+     +'<label>Ghi chú</label><textarea name="ghichu" rows="3" placeholder="Số lượng, thời gian nhận hàng, yêu cầu khác..."></textarea>':'')
    +(custom?'<label>Mẫu nón muốn thực hiện</label><textarea name="mau" rows="4" required placeholder="Mô tả họa tiết, màu sắc, hình ảnh bạn muốn..."></textarea>'
      +'<div class="note"><b>Lưu ý:</b> Nón theo yêu cầu được làm thủ công nên thời gian hoàn thành sẽ được báo khi xác nhận đơn.</div>':'')
    +'<div id="total">Thành tiền: '+gia+'đ</div>'
@@ -272,7 +327,7 @@ document.querySelectorAll(".orderslot").forEach(function(slot){
   f.onsubmit=function(e){
     e.preventDefault();
     var t=f.querySelector("#thanks");t.style.display="block";
-    t.textContent="Cảm ơn "+f.ten.value+"! Đơn hàng đã được ghi nhận, chúng tôi sẽ liên hệ qua số "+f.sdt.value+".";
+    t.textContent="Cảm ơn "+f.ten.value+"! Đơn hàng"+(bst?" “"+f.mau.value+"”":"")+" đã được ghi nhận, chúng tôi sẽ liên hệ qua số "+f.sdt.value+".";
     f.reset();
   };
 });
