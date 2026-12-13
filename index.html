@@ -19,7 +19,6 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 nav ul{display:flex;gap:6px;list-style:none;margin:0;padding:0}
 nav ul a{display:block;padding:8px 12px;border-radius:8px;color:var(--text);text-decoration:none;font-size:.95rem}
 nav ul a:hover,nav ul a.on{background:var(--soft);color:var(--dark)}
-#burger{display:none;background:none;border:0;font-size:1.8rem;cursor:pointer;color:var(--dark)}
 
 /* Hero */
 .hero{min-height:420px;display:flex;align-items:center;text-align:center;color:#fff;background:linear-gradient(rgba(30,111,168,.65),rgba(47,155,224,.55)) ,#2f9be0 center/cover}
@@ -95,19 +94,50 @@ footer a{color:#fff}
 .stk:hover{background:#b9dcf5}
 @media(max-width:700px){.deco{grid-template-columns:1fr}}
 
-/* Điện thoại */
+/* .m chỉ hiện trên điện thoại, .d chỉ hiện trên máy tính */
+@media(min-width:701px){.m{display:none!important}}
+
+/* Điện thoại: khung xanh đậm, 4 thẻ đánh số, nội dung trong thẻ trắng */
 @media(max-width:700px){
-  #burger{display:block}
-  nav ul{display:none;position:absolute;top:60px;left:0;right:0;background:#fff;flex-direction:column;padding:8px 12px;box-shadow:0 6px 10px #0002}
-  nav ul.open{display:flex}
+  .d{display:none!important}
+  html{scroll-padding-top:136px}
+  body{background:var(--dark);padding:0 12px}
+  .wrap{padding:0}
+
+  /* Cuộn xuống thì phần tên trang trôi đi, 4 thẻ vẫn dính ở trên */
+  nav{top:-72px;background:var(--dark);box-shadow:none;padding-bottom:10px}
+  nav .wrap{display:block;height:auto}
+  .logo{display:flex;align-items:center;height:72px;color:#fff}
+  .brand{display:flex;align-items:center;gap:10px;width:100%}
+  .brand svg{flex:none;width:48px;height:48px;padding:10px;border-radius:12px;background:var(--soft);color:var(--dark)}
+  .brand b{display:block;font-size:1.3rem;line-height:1.2}
+  .brand small{display:block;font-size:.85rem;font-weight:normal;color:var(--soft)}
+  .brand i{margin-left:auto;padding:3px 10px;border-radius:20px;background:#0003;color:#a6f0c0;font-size:.72rem;font-style:normal;letter-spacing:.05em;white-space:nowrap}
+  nav ul{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  nav ul a{display:flex;align-items:center;justify-content:center;height:100%;min-height:52px;padding:6px 8px;border-radius:12px;background:var(--light);color:var(--dark);font-size:.92rem;font-weight:600;line-height:1.25;text-align:center;text-wrap:balance}
+  nav ul a:hover{background:var(--light)}
+  nav ul a.on{background:#ffd966;color:#12456b}
+
+  section.tab{background:#fff;border-radius:16px;padding:20px 14px}
+  footer{padding:18px 0}
+  footer p{margin:4px 0;font-size:.9rem}
+
+  .intro{margin-bottom:28px}
+  .intro h2{text-align:left;margin-bottom:12px}
+  .intro h3{margin:12px 0 6px;font-size:1.12rem;line-height:1.4;color:var(--dark)}
+  .intro p{margin:0;font-size:.92rem;color:#4d7396}
+  /* Lấy phần tranh đồi chè ở nửa trái trang 8 của cẩm nang */
+  .scene{position:relative;aspect-ratio:3/2;border-radius:14px;background:url("cam-nang/trang-8-doi-che.jpg") 5.6% 8%/214% auto no-repeat}
+  .scene span{position:absolute;left:10px;bottom:10px;padding:4px 12px;border-radius:20px;background:#12456bcc;color:#fff;font-size:.82rem;font-weight:600}
+  form,.tools{box-shadow:none;border:1px solid var(--soft)}
   .hero{min-height:340px}
   .hero h1{font-size:1.8rem}
-  h2{font-size:1.5rem}
-  section{padding:36px 0}
+  h2{font-size:1.4rem;line-height:1.3}
+  .sub{margin-bottom:18px;text-wrap:balance}
   .gallery{grid-template-columns:repeat(2,1fr)}
   .kit{grid-template-columns:1fr}
   .kit div{padding:16px}
-  form{padding:16px}
+  form{padding:14px}
 }
 </style>
 </head>
@@ -115,19 +145,31 @@ footer a{color:#fff}
 
 <nav>
   <div class="wrap">
-    <a class="logo" href="#camnang">🎋 Nón lá Việt</a>
-    <button id="burger" aria-label="Menu">☰</button>
+    <a class="logo" href="#camnang">
+      <span class="d">🎋 Nón lá Việt</span>
+      <span class="m brand">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"/></svg>
+        <span><b>NÓN LÁ VIỆT</b><small>Kể chuyện quê hương</small></span>
+        <i>NFC LIVE</i>
+      </span>
+    </a>
     <ul id="menu">
-      <li><a href="#camnang">Cẩm nang</a></li>
-      <li><a href="#bosuutap">Bộ sưu tập</a></li>
-      <li><a href="#theoyeucau">Nón theo yêu cầu</a></li>
-      <li><a href="#kit">Bộ kit STEAM</a></li>
+      <li><a href="#camnang"><span class="d">Cẩm nang</span><span class="m">1. Cẩm nang</span></a></li>
+      <li><a href="#bosuutap"><span class="d">Bộ sưu tập</span><span class="m">2. Sản phẩm có sẵn</span></a></li>
+      <li><a href="#theoyeucau"><span class="d">Nón theo yêu cầu</span><span class="m">3. Sản phẩm theo yêu cầu</span></a></li>
+      <li><a href="#kit"><span class="d">Bộ kit STEAM</span><span class="m">4. Trải nghiệm nghệ nhân làm nón</span></a></li>
     </ul>
   </div>
 </nav>
 
 <section id="camnang" class="tab">
   <div class="wrap">
+    <div class="m intro">
+      <h2>Khám phá vẻ đẹp quê hương Thái Nguyên</h2>
+      <div class="scene" role="img" aria-label="Tranh đồi chè Thái Nguyên"><span>Hồ trên núi – Trà trong mây</span></div>
+      <h3>Nón lá – Một sản phẩm, ngàn câu chuyện di sản.</h3>
+      <p>Chạm NFC để khám phá câu chuyện văn hóa, lịch sử và con người Xứ Trà.</p>
+    </div>
     <h2>📖 Cẩm nang nón</h2>
     <p class="sub">Điểm đến văn hóa – lịch sử – cảnh quan Thái Nguyên</p>
     <div class="book">
@@ -144,7 +186,7 @@ footer a{color:#fff}
 
 <section id="bosuutap" class="tab">
   <div class="wrap">
-    <h2>🖼️ Bộ sưu tập hình ảnh nón</h2>
+    <h2>🖼️ <span class="d">Bộ sưu tập hình ảnh nón</span><span class="m">Sản phẩm có sẵn</span></h2>
     <p class="sub">3 chủ đề · <span class="price">100.000đ</span></p>
     <div class="tabs">
       <button class="btn alt" data-c="ls">Nón lá lịch sử – văn hóa</button>
@@ -158,7 +200,7 @@ footer a{color:#fff}
 
 <section id="theoyeucau" class="tab">
   <div class="wrap">
-    <h2>✏️ Nón theo yêu cầu</h2>
+    <h2>✏️ <span class="d">Nón theo yêu cầu</span><span class="m">Sản phẩm theo yêu cầu</span></h2>
     <p class="sub"><span class="price">150.000đ</span></p>
     <div class="orderslot" data-sp="custom" data-price="150000" data-name="Nón theo yêu cầu"></div>
   </div>
@@ -166,7 +208,7 @@ footer a{color:#fff}
 
 <section id="kit" class="tab">
   <div class="wrap">
-    <h2>🎨 Tự trang trí nón – Bộ kit STEAM</h2>
+    <h2>🎨 <span class="d">Tự trang trí nón – Bộ kit STEAM</span><span class="m">Trải nghiệm nghệ nhân làm nón</span></h2>
     <p class="sub">Thiết kế chiếc nón của riêng bạn, rồi đặt mua bộ kit để tự tay làm · <span class="price">65.000đ</span></p>
     <div class="deco">
       <canvas id="hat" width="600" height="520"></canvas>
@@ -220,10 +262,7 @@ function enc(p){return encodeURI(p);}
 
 // Ảnh nền đầu trang
 
-// Menu điện thoại
 var menu=document.getElementById("menu");
-document.getElementById("burger").onclick=function(){menu.classList.toggle("open");};
-menu.querySelectorAll("a").forEach(function(a){a.onclick=function(){menu.classList.remove("open");};});
 
 // Cẩm nang
 var book=["bia-sach-trang-ngoai.jpg","trang-1-atk.jpg","trang-2-915.jpg","trang-3-den-duom.jpg","trang-4-den-tham.jpg","trang-5-le-hoi-long-tong.jpg","trang-6-nui-coc.jpg","trang-7-ho-ba-be.jpg","trang-8-doi-che.jpg","trang-9-ket.jpg"];
@@ -339,7 +378,7 @@ function openTab(){
   if(ids.indexOf(id)<0)id="camnang";
   ids.forEach(function(x){document.getElementById(x).classList.toggle("show",x==id);});
   menu.querySelectorAll("a").forEach(function(a){a.classList.toggle("on",a.getAttribute("href")=="#"+id);});
-  window.scrollTo(0,0);
+  window.scrollTo({top:0,behavior:"instant"});
 }
 window.addEventListener("hashchange",openTab);
 openTab();
